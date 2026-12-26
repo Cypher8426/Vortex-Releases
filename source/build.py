@@ -101,7 +101,7 @@ def android():
         open(f'{dec}/assets/{k}.jpg','wb').write(open(f'source/art/{k}.webp','rb').read())
     w=dec+'/smali/lk/vortex/app/MainActivity$3.smali';c=open(w).read()
     if 'onPermissionRequest' not in c:open(w,'w').write(c+MIC)
-    m=dec+'/AndroidManifest.xml';data=manifest(open(m,'rb').read(),old,code_old,code_old+1);open(m,'wb').write(data)
+    m=dec+'/AndroidManifest.xml';data=manifest(open(m,'rb').read(),old,code_old,code_old);open(m,'wb').write(data)
     run('apktool','b','-o',t+'/u.apk',dec);run('zipalign','-f','4',t+'/u.apk',t+'/a.apk')
     path=f'android/{new}/Vortex.apk';os.makedirs(os.path.dirname(path))
     run('apksigner','sign','--ks',A.ks,'--ks-pass','pass:'+A.pw,'--v4-signing-enabled','false','--out',path,t+'/a.apk')

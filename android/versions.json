@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "version": "7.2.0",
+   "file": "android/7.2.0/Vortex.apk",
+   "sha256": "c36a3075d2506ec1aedaa0a2e7a2467e7678e0dabba25f96c1f5345734670688",
+   "size": 701138
+  },
+  {
    "version": "7.1.1",
    "file": "android/7.1.1/Vortex.apk",
    "sha256": "08f5ee1550d1b5b52046b8903d0b6e65cfe34632528d2156f37a3f11ea7ee1a6",

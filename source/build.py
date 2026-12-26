@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Build the next Vortex from the latest published binaries plus the UI files here.
+usage: python3 source/build.py NEWVERSION [--ks vortex.keystore --pw PASSWORD]
+Needs apktool, zipalign, apksigner, aapt. Without --ks only Windows is built."""
+import argparse,glob,hashlib,json,os,re,struct,subprocess,tempfile
+p=argparse.ArgumentParser();p.add_argument('new');p.add_argument('--ks');p.add_argument('--pw');A=p.parse_args()
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'));new=A.new
+run=lambda *c:subprocess.run(c,check=True,capture_output=True,text=True).stdout
+def latest(os_):
+    j=json.load(open(os_+'/versions.json'));assert all(v['version']!=new for v in j['versions']),'version exists';return j
+def publish(os_,j,path):
+    b=open(path,'rb').read();j['versions'].insert(0,{'version':new,'file':path,'sha256':hashlib.sha256(b).hexdigest(),'size':len(b)})
+    open(os_+'/versions.json','w').write(json.dumps(j,indent=1));print('built',path)
+def ui(name,old):
+    h=open('source/'+name).read();h,n=re.subn(r'Vortex \d+(\.\d+)+(?=</div>)','Vortex '+new,h);assert n==1
+    open('source/'+name,'w').write(h);return h.encode()
+
+def windows():
+    j=latest('desktop');old=j['versions'][0]['version'];d=bytearray(open(j['versions'][0]['file'],'rb').read())
+    pe=struct.unpack_from('<I',d,0x3c)[0];n,osz=struct.unpack_from('<H',d,pe+6)[0],struct.unpack_from('<H',d,pe+20)[0]
+    base=struct.unpack_from('<Q',d,pe+48)[0];o=pe+24+osz+40*(n-1);assert d[o:o+5]==b'.vxui'
+    vs,va,rs,ro=struct.unpack_from('<IIII',d,o+8);start=base+va
+    i=d.find(struct.pack('<Q',start));assert i>=0;n_old=struct.unpack_from('<Q',d,i+8)[0]
+    k=d.find(struct.pack('<Q',start+n_old));assert k>=0 and d[ro+n_old:ro+vs].decode()==old
+    html=ui('desktop.html',old);blob=html+new.encode();size=(len(blob)+511)&~511
+    d[ro:]=blob+bytes(size-len(blob))
+    struct.pack_into('<I',d,o+8,len(blob));struct.pack_into('<I',d,o+16,size)
+    struct.pack_into('<I',d,pe+80,(va+len(blob)+4095)&~4095)
+    struct.pack_into('<Q',d,i+8,len(html));struct.pack_into('<QQ',d,k,start+len(html),len(new))
+    path=f'desktop/{new}/Vortex.exe';os.makedirs(os.path.dirname(path));open(path,'wb').write(d);publish('desktop',j,path)
+
+def manifest(data,old,code_old,code):
+    d=bytearray(data);size,n,_,flags,sstart=struct.unpack_from('<IIIII',d,12);assert not flags&256
+    S=[]
+    for off in struct.unpack_from('<%dI'%n,d,36):
+        q=8+sstart+off;l=struct.unpack_from('<H',d,q)[0];S.append(d[q+2:q+2+2*l].decode('utf-16le'))
+    S[S.index(old)]=new;blob=bytearray();offs=[]
+    for s in S:offs.append(len(blob));blob+=struct.pack('<H',len(s))+s.encode('utf-16le')+b'\0\0'
+    blob+=bytes(-len(blob)%4)
+    pool=struct.pack('<HHIIIIII',1,28,28+4*n+len(blob),n,0,flags,28+4*n,0)+struct.pack('<%dI'%n,*offs)+blob
+    out=d[:8]+pool+d[8+size:];struct.pack_into('<I',out,4,len(out))
+    a=struct.pack('<HBBI',8,0,0x10,code_old);assert out.count(a)==1
+    return bytes(out).replace(a,struct.pack('<HBBI',8,0,0x10,code))
+
+def android():
+    j=latest('android');old=j['versions'][0]['version'];src=j['versions'][0]['file']
+    code_old=int(re.search(r"versionCode='(\d+)'",run('aapt','dump','badging',src)).group(1))
+    t=tempfile.mkdtemp();dec=t+'/dec';run('apktool','d','-r','-f','-o',dec,src)
+    open(dec+'/assets/index.html','wb').write(ui('android.html',old))
+    for f in glob.glob(dec+'/smali/lk/vortex/app/*.smali'):
+        s=open(f).read();open(f,'w').write(s.replace(f'"{old}"',f'"{new}"'))
+    m=dec+'/AndroidManifest.xml';data=manifest(open(m,'rb').read(),old,code_old,code_old+1);open(m,'wb').write(data)
+    run('apktool','b','-o',t+'/u.apk',dec);run('zipalign','-f','4',t+'/u.apk',t+'/a.apk')
+    path=f'android/{new}/Vortex.apk';os.makedirs(os.path.dirname(path))
+    run('apksigner','sign','--ks',A.ks,'--ks-pass','pass:'+A.pw,'--v4-signing-enabled','false','--out',path,t+'/a.apk')
+    publish('android',j,path)
+
+windows()
+if A.ks:android()

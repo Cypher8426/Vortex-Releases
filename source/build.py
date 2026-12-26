@@ -32,6 +32,10 @@ def windows():
     assert len(html)<=n_old,f'screen code is {len(html)-n_old} bytes too big';html=html.ljust(n_old)
     # never change sizes or headers: only bytes inside the space 6.9.2 already uses
     assert len(new)==len(old),'version must be the same length';d[ro:ro+n_old+len(new)]=html+new.encode()
+    import zipfile;apk=zipfile.ZipFile(json.load(open('android/versions.json'))['versions'][0]['file'])
+    for k in ('work','chill','sleep'):
+        a=apk.read(f'assets/{k}.jpg');b=open(f'source/art/{k}.webp','rb').read();i=d.find(a)
+        if i>=0:assert len(b)<=len(a);d[i:i+len(a)]=b.ljust(len(a),b'\0')
     path=f'desktop/{new}/Vortex.exe';os.makedirs(os.path.dirname(path));open(path,'wb').write(d);publish('desktop',j,path)
 
 def manifest(data,old,code_old,code):
@@ -54,6 +58,8 @@ def android():
     open(dec+'/assets/index.html','wb').write(ui('android.html',old))
     for f in glob.glob(dec+'/smali/lk/vortex/app/*.smali'):
         s=open(f).read();open(f,'w').write(s.replace(f'"{old}"',f'"{new}"'))
+    for k in ('work','chill','sleep'):
+        open(f'{dec}/assets/{k}.jpg','wb').write(open(f'source/art/{k}.webp','rb').read())
     m=dec+'/AndroidManifest.xml';data=manifest(open(m,'rb').read(),old,code_old,code_old+1);open(m,'wb').write(data)
     run('apktool','b','-o',t+'/u.apk',dec);run('zipalign','-f','4',t+'/u.apk',t+'/a.apk')
     path=f'android/{new}/Vortex.apk';os.makedirs(os.path.dirname(path))

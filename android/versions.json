@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "version": "6.9.7",
+   "file": "android/6.9.7/Vortex.apk",
+   "sha256": "8cc167c8e4102e9227afe6c19ff826b41e197ccc62f5c2cc0b64a4a82cbeb356",
+   "size": 692946
+  },
+  {
    "version": "6.9.6",
    "file": "android/6.9.6/Vortex.apk",
    "sha256": "14fc2672a97a09fc4b2ec9a6e0b465cfc9fe634a8b4ef3ed788554473f915e2e",

@@ -2,7 +2,7 @@
 """Build the next Vortex from the latest published binaries plus the UI files here.
 usage: python3 source/build.py NEWVERSION [--ks vortex.keystore --pw PASSWORD]
 Needs apktool, zipalign, apksigner, aapt. Without --ks only Windows is built."""
-import argparse,glob,hashlib,json,os,re,struct,subprocess,tempfile
+import argparse,base64,gzip,glob,hashlib,json,os,re,struct,subprocess,tempfile
 p=argparse.ArgumentParser();p.add_argument('new');p.add_argument('--ks');p.add_argument('--pw');A=p.parse_args()
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'));new=A.new
 run=lambda *c:subprocess.run(c,check=True,capture_output=True,text=True).stdout
@@ -15,6 +15,12 @@ def ui(name,old):
     h=open('source/'+name).read();h,n=re.subn(r'Vortex \d+(\.\d+)+(?=</div>)','Vortex '+new,h);assert n==1
     open('source/'+name,'w').write(h);return h.encode()
 
+def pack(page):
+    z=base64.b64encode(gzip.compress(page,9,mtime=0)).decode()
+    return ('<!doctype html><meta charset="utf-8"><title>Vortex</title><body style="background:#000;color:#fff;font:16px sans-serif"><script>(async()=>{try{'
+      f'const b=Uint8Array.from(atob("{z}"),c=>c.charCodeAt(0)),t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();'
+      'document.open();document.write(t);document.close()}catch(e){document.body.textContent="Vortex could not open its screen. Update Microsoft Edge, then try again."}})()</scr'+'ipt>').encode()
+
 def windows():
     j=latest('desktop');old=j['versions'][0]['version'];d=bytearray(open(j['versions'][0]['file'],'rb').read())
     pe=struct.unpack_from('<I',d,0x3c)[0];n,osz=struct.unpack_from('<H',d,pe+6)[0],struct.unpack_from('<H',d,pe+20)[0]
@@ -22,7 +28,7 @@ def windows():
     vs,va,rs,ro=struct.unpack_from('<IIII',d,o+8);start=base+va
     i=d.find(struct.pack('<Q',start));assert i>=0;n_old=struct.unpack_from('<Q',d,i+8)[0]
     k=d.find(struct.pack('<Q',start+n_old));assert k>=0 and d[ro+n_old:ro+vs].decode()==old
-    ui('desktop.html',old);html=run('node','source/minify.js','source/desktop.html').encode()
+    ui('desktop.html',old);html=pack(run('node','source/minify.js','source/desktop.html').encode())
     assert len(html)<=n_old,f'screen code is {len(html)-n_old} bytes too big';html=html.ljust(n_old)
     # never change sizes or headers: only bytes inside the space 6.9.2 already uses
     assert len(new)==len(old),'version must be the same length';d[ro:ro+n_old+len(new)]=html+new.encode()

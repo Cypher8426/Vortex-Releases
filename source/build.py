@@ -3,7 +3,7 @@
 usage: python3 source/build.py NEWVERSION [--ks vortex.keystore --pw PASSWORD]
 Needs apktool, zipalign, apksigner, aapt. Without --ks only Windows is built."""
 import argparse,base64,gzip,glob,hashlib,json,os,re,struct,subprocess,tempfile
-p=argparse.ArgumentParser();p.add_argument('new');p.add_argument('--ks');p.add_argument('--pw');A=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('new');p.add_argument('--ks');p.add_argument('--pw');p.add_argument('--android-only',action='store_true');A=p.parse_args()
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'));new=A.new
 run=lambda *c:subprocess.run(c,check=True,capture_output=True,text=True).stdout
 def latest(os_):
@@ -60,5 +60,5 @@ def android():
     run('apksigner','sign','--ks',A.ks,'--ks-pass','pass:'+A.pw,'--v4-signing-enabled','false','--out',path,t+'/a.apk')
     publish('android',j,path)
 
-windows()
+if not A.android_only:windows()
 if A.ks:android()

@@ -43,14 +43,53 @@ def manifest(data,old,code_old,code):
     S=[]
     for off in struct.unpack_from('<%dI'%n,d,36):
         q=8+sstart+off;l=struct.unpack_from('<H',d,q)[0];S.append(d[q+2:q+2+2*l].decode('utf-16le'))
-    S[S.index(old)]=new;blob=bytearray();offs=[]
+    S[S.index(old)]=new
+    inet=S.index('android.permission.INTERNET');add=[]
+    for p_ in ('android.permission.RECORD_AUDIO','android.permission.MODIFY_AUDIO_SETTINGS'):
+        if p_ not in S:add.append((len(S),p_));S.append(p_)
+    n=len(S);blob=bytearray();offs=[]
     for s in S:offs.append(len(blob));blob+=struct.pack('<H',len(s))+s.encode('utf-16le')+b'\0\0'
     blob+=bytes(-len(blob)%4)
     pool=struct.pack('<HHIIIIII',1,28,28+4*n+len(blob),n,0,flags,28+4*n,0)+struct.pack('<%dI'%n,*offs)+blob
-    out=d[:8]+pool+d[8+size:];struct.pack_into('<I',out,4,len(out))
+    rest=bytearray(d[8+size:]);q=0
+    while q<len(rest):
+        typ,_,sz=struct.unpack_from('<HHI',rest,q)
+        if typ==0x102 and struct.pack('<I',inet) in rest[q+36:q+sz]:
+            end=q+sz+struct.unpack_from('<I',rest,q+sz+4)[0];el=bytes(rest[q:end]);extra=b''
+            for i,_n in add:extra+=el[:36]+el[36:sz].replace(struct.pack('<I',inet),struct.pack('<I',i))+el[sz:]
+            rest[end:end]=extra;break
+        q+=sz
+    else:raise SystemExit('INTERNET permission not found')
+    out=d[:8]+pool+rest;struct.pack_into('<I',out,4,len(out))
     a=struct.pack('<HBBI',8,0,0x10,code_old);assert out.count(a)==1
     return bytes(out).replace(a,struct.pack('<HBBI',8,0,0x10,code))
 
+MIC='''
+.method public onPermissionRequest(Landroid/webkit/PermissionRequest;)V
+    .locals 4
+    iget-object v0, p0, Llk/vortex/app/MainActivity$3;->this$0:Llk/vortex/app/MainActivity;
+    const-string v1, "android.permission.RECORD_AUDIO"
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->checkSelfPermission(Ljava/lang/String;)I
+    move-result v2
+    if-eqz v2, :ok
+    const/4 v3, 0x1
+    new-array v2, v3, [Ljava/lang/String;
+    const/4 v3, 0x0
+    aput-object v1, v2, v3
+    const/16 v3, 0x51
+    invoke-virtual {v0, v2, v3}, Landroid/app/Activity;->requestPermissions([Ljava/lang/String;I)V
+    invoke-virtual {p1}, Landroid/webkit/PermissionRequest;->deny()V
+    return-void
+    :ok
+    const/4 v3, 0x1
+    new-array v2, v3, [Ljava/lang/String;
+    const/4 v3, 0x0
+    const-string v1, "android.webkit.resource.AUDIO_CAPTURE"
+    aput-object v1, v2, v3
+    invoke-virtual {p1, v2}, Landroid/webkit/PermissionRequest;->grant([Ljava/lang/String;)V
+    return-void
+.end method
+'''
 def android():
     j=latest('android');old=j['versions'][0]['version'];src=j['versions'][0]['file']
     code_old=int(re.search(r"versionCode='(\d+)'",run('aapt','dump','badging',src)).group(1))
@@ -60,6 +99,8 @@ def android():
         s=open(f).read();open(f,'w').write(s.replace(f'"{old}"',f'"{new}"'))
     for k in ('work','chill','sleep'):
         open(f'{dec}/assets/{k}.jpg','wb').write(open(f'source/art/{k}.webp','rb').read())
+    w=dec+'/smali/lk/vortex/app/MainActivity$3.smali';c=open(w).read()
+    if 'onPermissionRequest' not in c:open(w,'w').write(c+MIC)
     m=dec+'/AndroidManifest.xml';data=manifest(open(m,'rb').read(),old,code_old,code_old+1);open(m,'wb').write(data)
     run('apktool','b','-o',t+'/u.apk',dec);run('zipalign','-f','4',t+'/u.apk',t+'/a.apk')
     path=f'android/{new}/Vortex.apk';os.makedirs(os.path.dirname(path))

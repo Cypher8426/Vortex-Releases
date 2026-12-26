@@ -22,11 +22,10 @@ def windows():
     vs,va,rs,ro=struct.unpack_from('<IIII',d,o+8);start=base+va
     i=d.find(struct.pack('<Q',start));assert i>=0;n_old=struct.unpack_from('<Q',d,i+8)[0]
     k=d.find(struct.pack('<Q',start+n_old));assert k>=0 and d[ro+n_old:ro+vs].decode()==old
-    html=ui('desktop.html',old);blob=html+new.encode();size=(len(blob)+511)&~511
-    d[ro:]=blob+bytes(size-len(blob))
-    struct.pack_into('<I',d,o+8,len(blob));struct.pack_into('<I',d,o+16,size)
-    struct.pack_into('<I',d,pe+80,(va+len(blob)+4095)&~4095)
-    struct.pack_into('<Q',d,i+8,len(html));struct.pack_into('<QQ',d,k,start+len(html),len(new))
+    ui('desktop.html',old);html=run('node','source/minify.js','source/desktop.html').encode()
+    assert len(html)<=n_old,f'screen code is {len(html)-n_old} bytes too big';html=html.ljust(n_old)
+    # never change sizes or headers: only bytes inside the space 6.9.2 already uses
+    assert len(new)==len(old),'version must be the same length';d[ro:ro+n_old+len(new)]=html+new.encode()
     path=f'desktop/{new}/Vortex.exe';os.makedirs(os.path.dirname(path));open(path,'wb').write(d);publish('desktop',j,path)
 
 def manifest(data,old,code_old,code):

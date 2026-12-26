@@ -466,54 +466,130 @@ for(const e of['play','pause','ended','emptied'])$('player').addEventListener(e,
 </script>
 <style>nav,#notes{will-change:transform;contain:layout paint}#mt,#mt *{backdrop-filter:none!important}</style>
 <style>
-#Rest .c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-#Rest .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:none}
+nav button:has(.mn){position:relative}nav button .wf{float:none;position:absolute;right:6px;top:50%;translate:0 -50%;padding:3px 5px}nav button .wf.mn{right:44px}nav button .wf.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+nav .logsb{flex:none;margin-top:auto;border-bottom:1px solid var(--line)}
+#Rest{max-width:760px;margin:0 auto}
+#Rest .c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+#Rest .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#Rest svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#Rest button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#Rest .sky{position:relative;overflow:hidden;border-radius:22px;padding:8px 12px 18px;text-align:center;color:#fff;background:linear-gradient(#050b24,#17245c 60%,#3a2f6e)}
+#Rest .sky .st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+#Rest .sky .cl{position:absolute;width:120px;height:26px;border-radius:30px;background:#fff1;animation:drift 26s linear infinite alternate}
+@keyframes tw{50%{opacity:.15}}@keyframes drift{to{translate:220px 0}}@keyframes bob{50%{translate:0 -6px}}@keyframes breathe{50%{scale:1.06}}
+#Rest .dial{position:relative;width:min(270px,78vw);aspect-ratio:1;margin:auto}
+#Rest .dial>svg{position:absolute;inset:0;width:100%;height:100%}
+#Rest .dial .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#Rest .moon{width:96px;height:96px;animation:bob 5s ease-in-out infinite}
+#Rest .asleep .moon{animation:breathe 6s ease-in-out infinite}
+#Rest .dial b{font-size:30px;font-variant-numeric:tabular-nums}
+#Rest .go{width:84px;height:84px;border-radius:50%;background:var(--acc);color:var(--bg);border:4px solid #fff3;margin:-10px auto 0;position:relative}
+#Rest .go svg{width:38px;height:38px}
+#Rest .x{position:absolute;right:10px;top:10px;background:#0006;color:#fff;border-radius:50%;width:38px;height:38px;padding:0;z-index:1}
+#Rest .act{flex-direction:column;min-width:76px;padding:10px 6px;border-radius:16px;font-size:12px;gap:4px}
+#Rest .act svg{width:28px;height:28px}
+#Rest .act.on{background:var(--acc);border-color:var(--acc);color:var(--bg);translate:0 -3px}
+#Rest .stars button{background:none;border:0;padding:4px;color:var(--edge)}#Rest .stars svg{width:30px;height:30px}
+#Rest .stars .on{color:#ffc83d}#Rest .stars .on svg{fill:currentColor}
+#Rest .rings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:12px}
+#Rest .ring{width:82px;height:82px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--col,var(--acc)) calc(var(--p)*1%),var(--field) 0)}
+#Rest .ring span{width:66px;height:66px;border-radius:50%;background:var(--card);display:grid;place-content:center;justify-items:center;font-weight:700;font-size:14px}
+#Rest .bars{display:flex;align-items:flex-end;gap:4px;height:150px;position:relative;margin-top:12px}
+#Rest .bars button{flex:1;height:100%;padding:0;background:none;border:0;border-radius:0;align-items:flex-end;min-width:0;min-height:0}
+#Rest .bars i{width:100%;max-width:34px;min-height:4px;border-radius:8px 8px 3px 3px;background:var(--edge);transform-origin:bottom;animation:grow .6s var(--ease)}
+#Rest .bars .hit i{background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 55%,#8b5cf6))}
+#Rest .bars .sel i{outline:2px solid var(--text);outline-offset:1px}
+#Rest .bars u{position:absolute;left:0;right:0;border-top:2px dashed #ffc83d;pointer-events:none}
+#Rest .lab{display:flex;gap:4px;font-size:11px;opacity:.7;margin-top:4px}#Rest .lab span{flex:1;text-align:center;overflow:hidden}
+#Rest .tl{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}#Rest .tl>em{width:30px;font-style:normal;opacity:.7}
+#Rest .t{height:12px;background:var(--field);border-radius:8px;position:relative;flex:1}
+#Rest .t i{position:absolute;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#6c5ce7,var(--acc),#ffc83d);transform-origin:left;animation:wide .6s var(--ease)}
+#Rest .axis{display:flex;justify-content:space-between;margin-left:38px;font-size:11px;opacity:.6}
+#Rest .night .times{display:flex;justify-content:space-around;align-items:center;font-size:20px;font-weight:700;margin:6px 0}
+#Rest .night .times span{display:flex;align-items:center;gap:6px}
+#Rest .pill{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:3px;min-width:58px}
+#Rest .pill svg{width:30px;height:30px;color:var(--acc)}
+#Rest .ins{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px}
+#Rest .ins .d{flex:1;height:12px;position:relative;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--edge) 0 calc(50% + 1px),transparent 0),var(--field);border-radius:8px}
+#Rest .ins .d i{position:absolute;top:0;bottom:0;border-radius:8px}
+#Rest .ins b{width:64px;text-align:right}
+#Rest .disc{width:110px;height:110px;margin:4px auto 8px;border-radius:50%;background:radial-gradient(circle,var(--card) 0 9px,#ffc83d 10px 24px,#0000 25px),repeating-radial-gradient(circle,#111a3a 0 3px,#1f2c5e 4px 5px);animation:spin 6s linear infinite paused}
+#Rest .playing .disc{animation-play-state:running}
+#Rest .eq{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:30px}
+#Rest .eq i{width:6px;height:100%;border-radius:4px;background:var(--acc);transform-origin:bottom;scale:1 .15}
+#Rest .playing .eq i{animation:eq .9s ease-in-out infinite alternate}
+@keyframes spin{to{rotate:360deg}}@keyframes eq{from{scale:1 .2}to{scale:1 1}}@keyframes grow{from{transform:scaleY(0)}}@keyframes wide{from{transform:scaleX(0)}}
+#Rest .ctl button{width:54px;height:54px;border-radius:50%;padding:0}#Rest .ctl .pp{width:66px;height:66px;background:var(--acc);color:var(--bg)}
 #Rest .chip.on{background:var(--acc);color:var(--bg)}
-#Rest .go{font-size:20px;padding:14px;width:100%;background:var(--acc);color:var(--bg)}
-#Rest .s{flex:1;min-width:90px}#Rest .s b{display:block;font-size:22px}
-#Rest .bars{display:flex;align-items:flex-end;gap:3px;height:140px;position:relative}
-#Rest .bars i{flex:1;background:var(--acc);border-radius:4px 4px 0 0;transform-origin:bottom;animation:grow .5s var(--ease)}
-#Rest .bars u{position:absolute;left:0;right:0;border-top:2px dashed var(--text);opacity:.5}
-#Rest .t{height:8px;background:var(--field);border-radius:4px;position:relative;flex:1}
-#Rest .t i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:4px}
-@keyframes grow{from{transform:scaleY(0)}}
+#Rest .chip{padding:7px 14px;min-height:36px}
+#Rest .songs{max-height:150px;overflow:auto;margin-top:8px}
+#Rest summary{cursor:pointer;display:flex;justify-content:center;opacity:.8;padding:4px}
 </style>
 <script>
 {const v=document.createElement('div');v.id='Rest';v.hidden=true;document.querySelector('main').append(v);PAGES.push('Rest');
-const DEF=['Phone','Studying','Gaming','Caffeine','Exercise','Reading','Music','Late meal','Shower'];
-const R=()=>{const r=D.rest||={};r.goal||=8;r.range||=7;r.acts||=[...DEF];r.hide||=[];r.nights||=[];r.pre||=[];return r};
-const H=n=>(n.e-n.s)/36e5,f=h=>Math.floor(Math.round(h*60)/60)+'h '+Math.round(h*60)%60+'m',tm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),day=t=>new Date(t).toDateString(),loc=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-let edit=null;
+const MOON='M21 13A9 9 0 1111 3a7 7 0 0010 10z',SUN='M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M5 19l1.5-1.5M17.500 6.500L19 5';
+const I={Study:'M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14',YouTube:'M3 8a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM10 9l5 3-5 3z','Gaming videos':'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7M12 9a3 3 0 100 6 3 3 0 000-6',Games:'M7 7h10a5 5 0 015 5l-1 5a2 2 0 01-3.500 1L15 15H9l-2.500 3A2 2 0 013 17l-1-5a5 5 0 015-5M7 10v3M5.500 11.500h3M16 10h.01M18 13h.01',Guitar:'M20 2l2 2-7 7M15 9c-2-2-5-1-5 1 0 1-1 2-3 2s-4 2-4 4 3 5 5 5 4-2 4-4 1-3 2-3c2 0 3-3 1-5M7 15l2 2',Work:'M3 8h18v12H3zM9 8V5h6v3M3 13h18',Other:'M12 3l2.500 6 6.5.5-5 4.300 1.500 6.200-5.500-3.400L6.500 20 8 13.800 3 9.500 9.500 9z'};
+const NEW=['Study','YouTube','Gaming videos','Games','Guitar','Work','Other'],OLD=['Phone','Studying','Gaming','Caffeine','Exercise','Reading','Music','Late meal','Shower'];
+const R=()=>{const r=D.rest||={};r.goal||=8;r.range=r.range==30?30:r.range==14?14:7;r.hide||=[];r.nights||=[];r.pre||=[];r.acts||=[...NEW];if(r.v!=2){r.acts=[...NEW,...r.acts.filter(a=>!OLD.includes(a)&&!NEW.includes(a))];r.pre=r.pre.filter(a=>r.acts.includes(a));r.v=2}return r};
+const sv=p=>`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`,ai=a=>sv(I[a]||I.Other);
+const H=n=>(n.e-n.s)/36e5,f=h=>Math.floor(Math.round(h*60)/60)+'h '+Math.round(h*60)%60+'m',tm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),day=t=>new Date(t).toDateString(),loc=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const ago=i=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);return d};
+let edit=null,sel=null,rate=null,songs_=[],until=0,mins=0,open={};
+const moon='<svg class="moon" viewBox="0 0 100 100" style="width:96px;height:96px;stroke:none"><circle cx="50" cy="50" r="42" fill="#ffd97a" opacity=".15"/><path d="M66 70A32 32 0 0145 14a37 37 0 1041 46 32 32 0 01-20 10z" fill="#ffd97a"/><circle cx="33" cy="52" r="5" fill="#eab94e"/><circle cx="45" cy="72" r="3.500" fill="#eab94e"/></svg>';
+const arc=(p,inner)=>`<div class="dial"><svg viewBox="0 0 400 400" style="stroke:none"><path d="M80 320A170 170 0 1 1 320 320" fill="none" stroke="#ffffff22" stroke-width="22" stroke-linecap="round"/><path d="M80 320A170 170 0 1 1 320 320" fill="none" style="stroke:var(--acc)" stroke-width="${p>0?22:0}" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(100,p*100)} 200"/></svg><div class="mid">${inner}</div></div>`;
+const stars=(id,q)=>`<div class="r stars">${[1,2,3,4,5].map(i=>`<button class="${i<=q?'on':''}" data-q="${i}" data-id="${id}" aria-label="Quality ${i} of 5">${sv(I.Other)}</button>`).join('')}</div>`;
 const keep=()=>{save();paintRest()};
-function paintRest(){if(!D)return;const r=R(),now=Date.now(),mains=r.nights.filter(n=>!n.nap);
-const days=[...Array(r.range)].map((_,i)=>{const d=day(now-(r.range-1-i)*864e5);return r.nights.filter(n=>day(n.e)==d).reduce((a,n)=>a+H(n),0)});
-const got=days.filter(x=>x),debt=got.reduce((a,x)=>a+Math.max(0,r.goal-x),0);
-const mins=mains.slice(-14).map(n=>{const d=new Date(n.s);return((d.getHours()+12)%24)*60+d.getMinutes()}),m=avg(mins),dev=mins.length>1?Math.round(avg(mins.map(x=>Math.abs(x-m)))):null;
-let streak=0;for(let i=0;;i++){const d=day(now-i*864e5),h=r.nights.filter(n=>day(n.e)==d).reduce((a,n)=>a+H(n),0);if(h>=r.goal)streak++;else if(i)break}
-const stat=(l,x)=>`<div class="s"><b>${x}</b>${l}</div>`,sec=(k,t,h)=>r.hide.includes(k)?'':`<div class="c"><h3>${t}</h3>${h}</div>`,top=Math.max(r.goal+2,...days);
-const ins=r.acts.map(a=>{const w=mains.filter(n=>n.acts.includes(a)),o=mains.filter(n=>!n.acts.includes(a));if(w.length<2||o.length<2)return'';const d=avg(w.map(H))-avg(o.map(H));return`<p>${esc(a)}: ${f(Math.abs(d))} ${d<0?'less':'more'} sleep on those nights (${w.length} nights)</p>`}).join('');
-const e=edit!=null&&r.nights.find(n=>n.id==edit)||{s:now-r.goal*36e5,e:now,q:3,w:0,acts:[],place:'',note:''};
-v.innerHTML=`<h2>Sleep tracker</h2><div class="c">${r.start?`<p>In bed since ${tm(r.start)}</p><button class="go" data-a="wake">I’m awake</button><p><button data-a="cancel">Cancel</button></p>`:`<p>Before bed I did:</p><div class="r">${r.acts.map(a=>`<button class="chip ${r.pre.includes(a)?'on':''}" data-pre="${esc(a)}">${esc(a)}</button>`).join('')}</div><p><button class="go" data-a="bed">Going to sleep</button></p>`}<div class="r"><button data-a="music">♫ Sleep music</button></div></div>
-<div class="c r">${stat('average',got.length?f(avg(got)):'–')}${stat('sleep debt',f(debt))}${stat('bedtime varies',dev==null?'–':dev+' min')}${stat('goal streak',streak)}</div>
-${sec('chart','Hours slept',`<div class="r">${[7,14,30].map(n=>`<button class="chip ${r.range==n?'on':''}" data-range="${n}">${n} days</button>`).join('')}</div><div class="bars"><u style="bottom:${r.goal/top*100}%"></u>${days.map(h=>`<i title="${f(h)}" style="height:${h/top*100}%"></i>`).join('')}</div>`)}
-${sec('line','Bed to wake (6 pm to 6 pm)',mains.slice(-7).map(n=>{const d=new Date(n.s),a=((d.getHours()+6)%24+d.getMinutes()/60)/24*100;return`<p class="r">${tm(n.s)}<span class="t"><i style="left:${a}%;width:${Math.min(100-a,H(n)/.24)}%"></i></span>${tm(n.e)}</p>`}).join('')||'No nights yet')}
-${sec('ins','What affects your sleep',ins||'Needs at least 2 nights with and 2 without something.')}
-<div class="c"><h3>${edit!=null?'Edit sleep':'Add sleep by hand'}</h3><div class="r">Slept <input id="rs" type="datetime-local" value="${loc(e.s)}"> Woke <input id="re" type="datetime-local" value="${loc(e.e)}"> Quality 1–5 <input id="rq" type="number" min="1" max="5" value="${e.q}"> Times woken <input id="rw" type="number" min="0" value="${e.w}"><input id="rp" placeholder="Where" value="${esc(e.place||'')}"><input id="rn" placeholder="Note" value="${esc(e.note||'')}"><label><input id="rk" type="checkbox" ${e.nap?'checked':''}> Nap</label><button data-a="put">Save</button></div></div>
-${sec('log','History',[...r.nights].sort((a,b)=>b.e-a.e).slice(0,30).map(n=>`<p class="r"><span class="s">${day(n.e)}${n.nap?' (nap)':''}: ${f(H(n))}, ${tm(n.s)}–${tm(n.e)}, quality ${n.q}, woke ${n.w}× ${esc([n.place,...n.acts,n.note].filter(x=>x).join(', '))}</span><button data-ed="${n.id}">Edit</button><button data-del="${n.id}">Delete</button></p>`).join('')||'Nothing yet')}
-<details class="c"><summary>Customise</summary><p>Goal hours <input id="rg" type="number" min="3" max="12" step=".5" value="${r.goal}"></p><p>Before-bed list <input id="ra" style="width:100%" value="${esc(r.acts.join(', '))}"></p><div class="r">Show: ${[['chart','Graph'],['line','Timeline'],['ins','Insights'],['log','History']].map(([k,t])=>`<button class="chip ${r.hide.includes(k)?'':'on'}" data-hide="${k}">${t}</button>`).join('')}</div></details>`}
+function paintRest(){if(!D)return;const r=R(),now=Date.now(),mains=r.nights.filter(n=>!n.nap),sorted=[...r.nights].sort((a,b)=>b.e-a.e);
+const of=d=>r.nights.filter(n=>day(n.e)==d.toDateString()),days=[...Array(r.range)].map((_,i)=>{const d=ago(r.range-1-i),l=of(d);return{d,l,h:l.reduce((a,n)=>a+H(n),0)}});
+const got=days.filter(x=>x.h),av=got.length?avg(got.map(x=>x.h)):0,debt=got.reduce((a,x)=>a+Math.max(0,r.goal-x.h),0),top=Math.max(r.goal+2,...days.map(x=>x.h));
+let streak=0;for(let i=0;i<999;i++){const h=of(ago(i)).reduce((a,n)=>a+H(n),0);if(h>=r.goal)streak++;else if(i)break}
+const last=sorted.find(n=>!n.nap),night=r.nights.find(n=>n.id==sel)||sorted[0];
+const stars_=[[8,14],[20,58],[30,22],[72,12],[84,40],[92,70],[12,80],[60,6],[46,30],[78,82]].map(([x,y],i)=>`<i class="st" style="left:${x}%;top:${y}%;animation-delay:${-i*.4}s"></i>`).join('')+'<i class="cl" style="top:28%;left:-10%"></i><i class="cl" style="top:66%;left:20%;animation-delay:-13s"></i>';
+const dial=r.start?arc((now-r.start)/36e5/r.goal,`${moon}<b id="rel">${f((now-r.start)/36e5)}</b><small>since ${tm(r.start)}</small>`):arc(last?H(last)/r.goal:0,`${moon}<b>${last?f(H(last)):'0h'}</b><small>${last?'last night':'goal '+r.goal+'h'}</small>`);
+const ins=r.acts.map(a=>{const w=mains.filter(n=>n.acts.includes(a)),o=mains.filter(n=>!n.acts.includes(a));return w.length<2||o.length<2?null:{a,d:avg(w.map(H))-avg(o.map(H))}}).filter(x=>x);
+const sec=(k,h)=>r.hide.includes(k)?'':`<div class="c">${h}</div>`,ring=(p,val,l,col)=>`<div><div class="ring" style="--p:${Math.min(100,p*100)};${col?'--col:'+col:''}"><span>${val}</span></div>${l}</div>`;
+const e=edit&&r.nights.find(n=>n.id==edit)||{s:now-r.goal*36e5,e:now,nap:false};
+const tiles=`<div class="c"><div class="r">${r.acts.map(a=>`<button class="act ${r.pre.includes(a)?'on':''}" data-pre="${esc(a)}" aria-pressed="${r.pre.includes(a)}">${ai(a)}${esc(a)}</button>`).join('')}<button class="act" data-a="add">${sv('M12 5v14M5 12h14')}Add</button></div></div>`;
+v.innerHTML=`<div class="sky ${r.start?'asleep':''}">${stars_}${r.start?`<button class="x" data-a="cancel" aria-label="Cancel">${sv('M6 6l12 12M18 6L6 18')}</button>`:''}${dial}<button class="go" data-a="${r.start?'wake':'bed'}" aria-label="${r.start?'I am awake':'Going to sleep'}">${sv(r.start?SUN:MOON)}</button><div><small>${r.start?'Wake up':'Sleep'}</small></div></div>
+${rate&&r.nights.find(n=>n.id==rate)?`<div class="c">${stars(rate,r.nights.find(n=>n.id==rate).q)}</div>`:''}
+${r.start?'':tiles}
+<div class="c mus"><div class="disc"></div><div class="eq">${[0,3,1,5,2,6,4,1,3].map(n=>`<i style="animation-delay:${-n*.13}s"></i>`).join('')}</div><div class="r ctl"><button data-a="prev" aria-label="Previous">${sv('M18 5l-9 7 9 7zM6 5v14')}</button><button class="pp" data-a="play" aria-label="Play or pause"></button><button data-a="next" aria-label="Next">${sv('M6 5l9 7-9 7zM18 5v14')}</button></div><div class="ttl" style="text-align:center;margin:8px;font-size:13px"></div><div class="r">${[15,30,60].map(n=>`<button class="chip ${until&&mins==n?'on':''}" data-timer="${n}">${sv('M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18')}${n}m</button>`).join('')}<label class="chip">+ Music<input type="file" accept=".mp3,.mp4" multiple hidden></label></div><div class="songs r"></div></div>
+<div class="c rings">${ring(av/r.goal,av?f(av):'–','Average')}${ring(debt/r.goal,f(debt),'Debt','#ff6b6b')}${ring(streak/7,'🔥 '+streak,'Streak','#ff9f43')}</div>
+${sec('chart',`<div class="r">${[7,14,30].map(n=>`<button class="chip ${r.range==n?'on':''}" data-range="${n}">${n}d</button>`).join('')}</div><div class="bars"><u style="bottom:${r.goal/top*100}%"></u>${days.map(x=>`<button class="${x.h>=r.goal?'hit':''} ${night&&x.l.includes(night)?'sel':''}" data-sel="${x.l.length?x.l[x.l.length-1].id:''}" title="${f(x.h)}" aria-label="${x.d.toDateString()} ${f(x.h)}"><i style="height:${x.h/top*100}%"></i></button>`).join('')}</div><div class="lab">${days.map((x,i)=>`<span>${r.range==7?x.d.toLocaleDateString(undefined,{weekday:'narrow'}):i%(r.range==14?2:5)?'':x.d.getDate()}</span>`).join('')}</div>`)}
+${night?sec('log',`<div class="night"><div class="r"><b>${new Date(night.e).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}${night.nap?' · nap':''}</b></div><div class="times"><span>${sv(MOON)}${tm(night.s)}</span><b>${f(H(night))}</b><span>${sv(SUN)}${tm(night.e)}</span></div>${stars(night.id,night.q)}<div class="r">${night.acts.map(a=>`<div class="pill">${ai(a)}${esc(a)}</div>`).join('')}</div>${night.note||night.place?`<p style="text-align:center">${esc([night.place,night.note].filter(x=>x).join(' · '))}</p>`:''}<div class="r"><button data-ed="${night.id}" aria-label="Edit">${sv('M4 20l1-5L16 4l4 4L9 19z')}</button><button data-del="${night.id}" aria-label="Delete">${sv('M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13')}</button></div></div>`):''}
+${mains.length?sec('line',mains.slice(-7).reverse().map(n=>{const d=new Date(n.s),a=((d.getHours()+6)%24+d.getMinutes()/60)/24*100;return`<div class="tl" title="${tm(n.s)} – ${tm(n.e)}"><em>${new Date(n.e).toLocaleDateString(undefined,{weekday:'short'})}</em><span class="t"><i style="left:${a}%;width:${Math.max(2,Math.min(100-a,H(n)/.24))}%"></i></span></div>`}).join('')+'<div class="axis"><span>6 pm</span><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div>'):''}
+${ins.length?sec('ins',ins.map(x=>{const w=Math.min(50,Math.abs(x.d)/3*50);return`<div class="ins">${ai(x.a)}<span class="d" title="${esc(x.a)}"><i style="${x.d<0?'right':'left'}:50%;width:${w}%;background:${x.d<0?'#ff6b6b':'#2fd07f'}"></i></span><b>${x.d<0?'−':'+'}${f(Math.abs(x.d))}</b></div>`}).join('')):''}
+<details class="c" data-k="add" ${open.add?'open':''}><summary>${sv(edit?'M4 20l1-5L16 4l4 4L9 19z':'M12 5v14M5 12h14')}</summary><div class="r">${sv(MOON)}<input id="rs" type="datetime-local" value="${loc(e.s)}">${sv(SUN)}<input id="re" type="datetime-local" value="${loc(e.e)}"><label><input id="rk" type="checkbox" ${e.nap?'checked':''}> Nap</label><button data-a="put">Save</button></div></details>
+<details class="c" data-k="set" ${open.set?'open':''}><summary>${sv('M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M7 16v4')}</summary><div class="r"><button data-goal="-.5">−</button><b>${r.goal}h goal</b><button data-goal=".5">+</button></div><div class="r" style="margin-top:8px">${r.acts.map(a=>`<button class="chip" data-rm="${esc(a)}">${esc(a)} ×</button>`).join('')}</div><div class="r" style="margin-top:8px">${[['chart','Graph'],['log','Night'],['line','Timeline'],['ins','Effects']].map(([k,t])=>`<button class="chip ${r.hide.includes(k)?'':'on'}" data-hide="${k}">${t}</button>`).join('')}</div></details>`;
+v.querySelectorAll('details').forEach(d=>d.ontoggle=()=>open[d.dataset.k]=d.open);list();live()}
+const list=()=>{const box=v.querySelector('.songs');if(!box)return;box.textContent='';songs_.forEach((n,i)=>{const b=document.createElement('button');b.className='chip'+(now&&now.k=='sleep'&&now.n==n?' on':'');b.textContent=title(n);b.onclick=()=>{play('sleep',songs_,i);paintRest()};box.append(b)})};
+const load=async()=>{try{songs_=await songList('sleep')}catch(e){songs_=[]}list()};
+function live(){const m=v.querySelector('.mus');if(!m)return;const a=$('player'),on=!!now&&!a.paused;m.classList.toggle('playing',on);const p=m.querySelector('.pp'),s=on?'1':'0';if(p.dataset.s!==s){p.dataset.s=s;p.innerHTML=sv(on?'M8 5v14M16 5v14':'M7 4l13 8-13 8z')}m.querySelector('.ttl').textContent=now?title(now.n):songs_.length?'':'Add a song'}
+setInterval(()=>{if(until&&Date.now()>=until){until=0;$('player').pause();if(page=='Rest')paintRest()}if(page!='Rest'||document.hidden||!D)return;live();const r=R(),el=v.querySelector('#rel');if(r.start&&el)el.textContent=f((Date.now()-r.start)/36e5)},1000);
+for(const e of['play','pause'])$('player').addEventListener(e,()=>{if(page=='Rest')live()});
 const flip=(a,x)=>a.includes(x)?a.splice(a.indexOf(x),1):a.push(x);
-v.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const r=R(),d=b.dataset;
-if(d.a=='music')return show('Sleep');
-if(d.pre!=null)flip(r.pre,d.pre);else if(d.range)r.range=+d.range;else if(d.hide)flip(r.hide,d.hide);
-else if(d.ed){edit=+d.ed;paintRest();$('rs').scrollIntoView({block:'center'});return}
-else if(d.del){undoable();r.nights=r.nights.filter(n=>n.id!=d.del)}
+v.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.closest('.songs'))return;const r=R(),d=b.dataset,go=s=>{if(now&&now.k=='sleep')step(s);else if(songs_.length)play('sleep',songs_,s<0?songs_.length-1:0)};
+if(d.a=='play'){now&&now.k=='sleep'?toggle():go(1);return live()}
+if(d.a=='prev'||d.a=='next'){go(d.a=='prev'?-1:1);return paintRest()}
+if(d.timer){const n=+d.timer;if(until&&mins==n)until=0;else{mins=n;until=Date.now()+n*6e4}return paintRest()}
+if(d.sel!=null){if(d.sel){sel=+d.sel;paintRest()}return}
+if(d.ed){edit=+d.ed;open.add=true;paintRest();$('rs').scrollIntoView({block:'center'});return}
+if(d.a=='add'){const t=(prompt('Name it')||'').trim();if(!t||r.acts.includes(t))return;r.acts.push(t);r.pre.push(t)}
+else if(d.pre!=null)flip(r.pre,d.pre);else if(d.range)r.range=+d.range;else if(d.hide)flip(r.hide,d.hide);
+else if(d.goal)r.goal=Math.min(12,Math.max(3,r.goal+ +d.goal));
+else if(d.rm){undoable();r.acts=r.acts.filter(a=>a!=d.rm);r.pre=r.pre.filter(a=>a!=d.rm)}
+else if(d.q){const n=r.nights.find(n=>n.id==d.id);if(n)n.q=+d.q;if(rate==d.id)rate=null}
+else if(d.del){undoable();r.nights=r.nights.filter(n=>n.id!=d.del);sel=null}
 else if(d.a=='bed')r.start=Date.now();else if(d.a=='cancel')delete r.start;
-else if(d.a=='wake'){const id=Date.now();r.nights.push({id,s:r.start,e:id,q:3,w:0,acts:r.pre,place:'',note:''});delete r.start;r.pre=[];edit=id}
-else if(d.a=='put'){const s=+new Date($('rs').value),e=+new Date($('re').value);if(!(e>s&&e-s<864e5))return alert('Wake time must be after sleep time, within 24 hours.');undoable();const old=r.nights.find(n=>n.id==edit),n={id:edit||Date.now(),s,e,q:Math.min(5,Math.max(1,+$('rq').value||3)),w:+$('rw').value||0,acts:old?old.acts:[...r.pre],place:$('rp').value,note:$('rn').value,nap:$('rk').checked};r.nights=r.nights.filter(x=>x.id!=n.id).concat(n).sort((a,b)=>a.e-b.e);edit=null}
-keep()};
-v.onchange=ev=>{const r=R(),t=ev.target;if(t.id=='rg')r.goal=Math.min(12,Math.max(3,+t.value||8));else if(t.id=='ra')r.acts=t.value.split(',').map(x=>x.trim()).filter(x=>x);else return;keep()};
-NAV.Rest='M21 13A9 9 0 1111 3a7 7 0 0010 10z';
-const s=show;show=p=>{s(p);const menu=$('menu');let b=menu.querySelector('.rest');if(!b){b=document.createElement('button');b.className='rest';b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${NAV.Rest}"/></svg>Sleep tracker`;b.onclick=()=>show('Rest')}b.classList.toggle('on',p=='Rest');menu.append(b);const l=[...menu.querySelectorAll('button')].find(x=>x.textContent.trim()=='Logs');if(l)menu.append(l);if(p=='Rest')paintRest()};
+else if(d.a=='wake'){const id=Date.now();r.nights.push({id,s:r.start,e:id,q:3,w:0,acts:r.pre,place:'',note:''});delete r.start;r.pre=[];rate=sel=id}
+else if(d.a=='put'){const s=+new Date($('rs').value),e=+new Date($('re').value);if(!(e>s&&e-s<864e5))return alert('Wake time must be after sleep time, within 24 hours.');undoable();const old=r.nights.find(n=>n.id==edit),n={q:3,w:0,place:'',note:'',acts:[...r.pre],...old,id:edit||Date.now(),s,e,nap:$('rk').checked};r.nights=r.nights.filter(x=>x.id!=n.id).concat(n).sort((a,b)=>a.e-b.e);sel=n.id;edit=null;open.add=false}
+else return;keep()};
+v.onchange=async ev=>{if(ev.target.type=='file'){await songs('sleep',ev.target);await load();live()}};
+const s=show;show=p=>{const moved=p!=page;s(p);const menu=$('menu'),nav=menu.parentNode;
+nav.querySelectorAll('.logsb').forEach(x=>x.remove());const l=[...menu.querySelectorAll('button')].find(x=>x.textContent.trim()=='Logs');if(l){l.classList.add('logsb');nav.insertBefore(l,$('side'))}
+const home=menu.querySelector('button');if(home&&!home.querySelector('.mn')){const m=document.createElement('span');m.className='wf mn';m.title='Sleep tracker';m.setAttribute('role','button');m.setAttribute('aria-label','Sleep tracker');m.innerHTML=sv(MOON);m.onclick=e=>{e.stopPropagation();show('Rest')};home.append(m)}
+home?.querySelector('.mn').classList.toggle('on',p=='Rest');
+if(p=='Rest'){if(moved){scrollTo(0,0);sel=null}paintRest();load()}};
 const boot=setInterval(()=>{if(D){clearInterval(boot);show(page)}},200)}
 </script>
 <style>nav,#notes{box-shadow:none!important}</style>

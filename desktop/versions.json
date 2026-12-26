@@ -1,0 +1,9 @@
+{
+ "versions": [
+  {
+   "version": "6.6",
+   "file": "desktop/6.6/Vortex.exe",
+   "sha256": "cf0c8cdc4962a798f58f6462fadecba7a181c341f297875634fb173510a2bc0b"
+  }
+ ]
+}

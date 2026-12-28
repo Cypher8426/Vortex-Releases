@@ -19,3 +19,4 @@ My study app (Windows + Android). Talk casually, short and direct. Do the work, 
 - This repo is PUBLIC. Never commit the signing key, its password, my memo or any token.
 - Signing key: vortex.keystore (I attach it), alias vortex. Never make a new key.
   Certificate SHA-256: 65afe290fc47e4934e375bd7c265b0472b8149e5cc3576a92772eac8f6781c1c
+- Version numbers must stay 5 characters (build.py requires it): after 7.3.9 comes 7.4.0, not 7.3.10.

@@ -776,6 +776,12 @@ css.textContent=`nav #ai{margin-top:auto!important}
 #gbar{display:flex;justify-content:space-between;margin-top:12px}
 #gbar button{min-height:42px;min-width:96px;border-radius:12px;border:0;background:none;color:var(--text);cursor:pointer}
 #tour #gbar #tn{background:#ffb020!important;color:#000!important;font-weight:700}
+#tf{position:fixed;width:0;height:0;pointer-events:none;font-size:52px;line-height:1}
+#tf{text-indent:-24px;white-space:nowrap;transition:scale .15s,translate .15s;translate:0 14px}
+#tf.down{translate:0 0;scale:.85}
+#tf i{position:absolute;left:-30px;top:-30px;width:56px;height:56px;border:3px solid #ffb020;border-radius:50%;opacity:0}
+#tf.down i{animation:rip .6s ease-out}
+@keyframes rip{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.8)}}
 #set[open]{position:fixed;inset:0;margin:auto;height:max-content;max-height:92vh;overflow:auto}
 :root[data-t=Light] #arc,:root[data-t=Light] #head{filter:none;animation:none}
 #pick button{position:relative;overflow:hidden}
@@ -812,7 +818,13 @@ const d=document.createElement('dialog');d.id='tour';
 d.innerHTML='<div id="th"></div><div id="tc"><div id="tg"></div><h3></h3><ul></ul><div id="gbar"><button id="ts">Skip</button><button id="tn">Next</button></div></div>';
 document.body.append(d);
 const q=s=>d.querySelector(s);let i=0,timer,cyc;
-const stop=()=>{clearInterval(cyc);if(D.theme)document.documentElement.dataset.t=D.theme;if(set.open)set.close()};
+let demo=[];
+const tap=()=>{const c=id('Dash').querySelector('canvas');if(!c)return;const R=c.getBoundingClientRect(),m=document.createElement('div');m.id='tf';m.innerHTML='<i></i>👆';m.style.left=R.left+R.width/2+'px';m.style.top=R.top+R.height*.62+'px';d.append(m);
+const at=(ms,fn)=>demo.push(setTimeout(fn,ms));
+at(600,()=>{m.className='down';window.dashReset();c.dispatchEvent(new PointerEvent('pointerdown',{cancelable:true}))});
+at(900,()=>{m.className='';dispatchEvent(new PointerEvent('pointerup'))});
+at(1700,()=>{window.dashReset();m.remove()})};
+const stop=()=>{demo.forEach(clearTimeout);demo=[];const m=id('tf');if(m){m.remove();window.dashReset()}clearInterval(cyc);if(D.theme)document.documentElement.dataset.t=D.theme;if(set.open)set.close()};
 const cycle=()=>{const n=['Blue','Green','Light','Red','Black'],name=['Blue','Green','White','Burgundy','Black'];let k=0;
 const step=()=>{if(k==n.length){clearInterval(cyc);D.theme='Black';next();return}document.documentElement.dataset.t=n[k];q('ul li:last-child').lastChild.textContent='Now: '+name[k];k++};step();cyc=setInterval(step,1000)};
 const next=()=>{if(++i<S.length)draw();else d.close()};
@@ -834,7 +846,7 @@ const draw=()=>{const s=S[i];stop();goto(s);panel(s.p);
 q('h3').textContent=s.t;q('ul').innerHTML=s.l.map(t=>`<li>${svg(TICK)}${t}</li>`).join('');
 q('#tg').innerHTML=S.map((_,n)=>`<i class="${n<=i?'on':''}"></i>`).join('');
 q('#tn').textContent=i==S.length-1?'Done':'Next';
-scrollTo(0,0);if(s.set)set.show();const e=s.at()[0];if(e&&!s.p&&!s.pg&&!s.set)e.scrollIntoView({block:'start',behavior:'instant'});if(s.theme)cycle();
+scrollTo(0,0);if(s.set)set.show();const e=s.at()[0];if(e&&!s.p&&!s.pg&&!s.set)e.scrollIntoView({block:'start',behavior:'instant'});if(s.theme)cycle();if(s.pg=='Dash')demo=[setTimeout(tap,900)];
 place();clearTimeout(timer);timer=setTimeout(()=>{place();timer=setTimeout(place,500)},380);q('#tn').focus()};
 const open=()=>{i=0;d.showModal();draw()};
 q('#tn').onclick=next;q('#th').onclick=()=>{if(!i)next()};

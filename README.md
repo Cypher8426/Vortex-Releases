@@ -2,13 +2,17 @@
 
 Study and daily-life tracker for Windows.
 
-**[Download Vortex 7.3.2 for Windows](https://github.com/Cypher8426/Vortex-Releases/raw/main/desktop/7.3.2/Vortex.exe)**
+**[Download Vortex 7.3.3 for Windows](https://github.com/Cypher8426/Vortex-Releases/raw/main/desktop/7.3.3/Vortex.exe)**
 
 Already installed? Use the update button at the bottom of the sidebar.
 
+## New in 7.3.3
+- Drag contacts into any order
+- Mode and location icons are part of the sidebar and scroll with it
+
 ## New in 7.3.2
 - Location: tick exactly who gets it, or send to everyone; Pick in WhatsApp sends once to several
-- Corner icons have their own space above the sidebar
+- Corner icons sit at the top of the sidebar
 - Start screen follows your colour theme
 
 ## New in 7.3.1

@@ -1,7 +1,10 @@
-// VortexTray: runs Vortex.exe, hides it to the tray on minimise, quits it on close.
+// The Vortex.exe people open: unpacks the app, hides it to the tray on minimise, quits it on close.
 package main
 
 import (
+	_ "embed"
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -26,9 +29,30 @@ var (
 	post      = u.NewProc("PostMessageW")
 	notify    = s.NewProc("Shell_NotifyIconW")
 	extract   = s.NewProc("ExtractIconW")
+	send      = u.NewProc("SendMessageW")
+	icon      uintptr
 	window    uintptr
 	data      notifyData
 )
+
+//go:embed core.exe
+var core []byte
+
+// unpack writes the app once per new build, so in-app updates to it are kept.
+func unpack() string {
+	dir := filepath.Join(os.Getenv("LOCALAPPDATA"), "VortexApp")
+	os.MkdirAll(dir, 0755)
+	app, mark := filepath.Join(dir, "VortexCore.exe"), filepath.Join(dir, "core.sha")
+	h := sha256.Sum256(core)
+	sum := hex.EncodeToString(h[:])
+	old, _ := os.ReadFile(mark)
+	if _, err := os.Stat(app); err != nil || string(old) != sum {
+		if os.WriteFile(app, core, 0755) == nil {
+			os.WriteFile(mark, []byte(sum), 0644)
+		}
+	}
+	return app
+}
 
 const tray = 0x8001 // our tray callback message
 
@@ -74,7 +98,7 @@ func restore() {
 
 func quit() {
 	notify.Call(2, uintptr(unsafe.Pointer(&data)))
-	c := exec.Command("taskkill", "/F", "/IM", "Vortex.exe")
+	c := exec.Command("taskkill", "/F", "/IM", "VortexCore.exe")
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	c.Run()
 	os.Exit(0)
@@ -107,6 +131,8 @@ func watch() {
 				continue
 			}
 		}
+		send.Call(window, 0x80, 0, icon) // WM_SETICON, so the taskbar gets the sharp icon
+		send.Call(window, 0x80, 1, icon)
 		gone = time.Now().Add(6 * time.Second) // lets an update restart the window
 		if m, _, _ := iconic.Call(window); m != 0 {
 			show.Call(window, 0) // SW_HIDE
@@ -122,7 +148,7 @@ func main() {
 		return
 	}
 	me, _ := os.Executable()
-	app := filepath.Join(filepath.Dir(me), "Vortex.exe")
+	app := unpack()
 	c := class{Proc: syscall.NewCallback(proc), Name: name}
 	c.Size = uint32(unsafe.Sizeof(c))
 	register.Call(uintptr(unsafe.Pointer(&c)))
@@ -130,13 +156,13 @@ func main() {
 	window = vortex()
 	if window == 0 {
 		if exec.Command(app).Start() != nil {
-			u.NewProc("MessageBoxW").Call(0, ptr(w("Put VortexTray.exe in the same folder as Vortex.exe.")), ptr(name), 0)
+			u.NewProc("MessageBoxW").Call(0, ptr(w("Vortex could not start.")), ptr(name), 0)
 			return
 		}
 	} else {
 		restore()
 	}
-	icon, _, _ := extract.Call(0, ptr(w(app)), 0)
+	icon, _, _ = extract.Call(0, ptr(w(me)), 0)
 	data = notifyData{Wnd: h, ID: 1, Flags: 7, Msg: tray, Icon: icon}
 	data.Size = uint32(unsafe.Sizeof(data))
 	tip, _ := syscall.UTF16FromString("Vortex (click to open, right-click to quit)")

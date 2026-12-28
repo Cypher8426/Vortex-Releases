@@ -17,7 +17,7 @@ def ui(name,old):
 
 def pack(page):
     z=base64.b64encode(gzip.compress(page,9,mtime=0)).decode()
-    return ('<!doctype html><meta charset="utf-8"><title>Vortex</title><body style="background:#000;color:#fff;font:16px sans-serif"><script>(async()=>{try{'
+    return ('<!doctype html><html lang="en" translate="no"><meta name="google" content="notranslate"><meta charset="utf-8"><title>Vortex</title><body style="background:#000;color:#fff;font:16px sans-serif"><script>(async()=>{try{'
       f'const b=Uint8Array.from(atob("{z}"),c=>c.charCodeAt(0)),t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();'
       'document.open();document.write(t);document.close()}catch(e){document.body.textContent="Vortex could not open its screen. Update Microsoft Edge, then try again."}})()</scr'+'ipt>').encode()
 

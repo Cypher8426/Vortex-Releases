@@ -2,9 +2,13 @@
 
 Study and daily-life tracker for Windows.
 
-**[Download Vortex 7.3.3 for Windows](https://github.com/Cypher8426/Vortex-Releases/raw/main/desktop/7.3.3/Vortex.exe)**
+**[Download Vortex 7.3.4 for Windows](https://github.com/Cypher8426/Vortex-Releases/raw/main/desktop/7.3.4/Vortex.exe)**
 
 Already installed? Use the update button at the bottom of the sidebar.
+
+## New in 7.3.4
+- Click the icon of the screen you are on to start it afresh
+- Speed test shows a stop square while running
 
 ## New in 7.3.3
 - Drag contacts into any order

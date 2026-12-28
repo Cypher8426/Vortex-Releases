@@ -2,9 +2,13 @@
 
 Study and daily-life tracker for Windows.
 
-**[Download Vortex 7.3.0 for Windows](https://github.com/Cypher8426/Vortex-Releases/raw/main/desktop/7.3.0/Vortex.exe)**
+**[Download Vortex 7.3.1 for Windows](https://github.com/Cypher8426/Vortex-Releases/raw/main/desktop/7.3.1/Vortex.exe)**
 
 Already installed? Use the update button at the bottom of the sidebar.
+
+## New in 7.3.1
+- Location: send to one, several or everyone, and add or delete contacts
+- Corner button opens the animated mode screen; hovering it shows the quick list
 
 ## New in 7.3.0
 - Start screen with four modes: Work, Health, Create, Unwind

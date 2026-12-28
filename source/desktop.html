@@ -649,7 +649,7 @@ const{theme,run,prun,...rest}=n.data;Object.assign(D,merge(D,rest));try{await pu
 </script>
 <script>
 (()=>{
-const $$=s=>[...document.querySelectorAll(s)],id=s=>document.getElementById(s),phone=!!id('grip');
+const $$=s=>[...document.querySelectorAll(s)],id=s=>document.getElementById(s);
 const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
 const css=document.createElement('style');
 css.textContent=`nav #ai{margin-top:auto!important}
@@ -694,8 +694,8 @@ const S=[
 {t:'Start with Work',pg:'pick',at:()=>[document.querySelector('#pick [data-m=work]')],l:['Tap Work: it is ready','Other 3: under construction 🚧']},
 {t:'Study timer',at:()=>[head('Timer')],l:['Pick a subject, press Start','Forgot? Add past time']},
 {t:'Your progress',at:()=>[head('Study monitor'),head('Questions')],l:['Study monitor: last 7 days','Questions: count what you do']},
-{t:'Notes',p:'notes',at:()=>[id('ncard')],l:phone?['Dump your thoughts','Swipe from the right']:['Dump your thoughts','Name them, keep many']},
-{t:phone?'Menu: swipe from left':'Menu',p:'drawer',at:()=>nav(/^(Dashboard|Documents|Music|Work|Flow|Sleep|Procrastination|Confession|Dash)$/),l:['Documents: your files','Music: work, flow, sleep','Confession: own up','Copy everything: your report']},
+{t:'Notes',p:'notes',at:()=>[id('ncard')],l:['Dump your thoughts','Name them, keep many']},
+{t:'Menu',p:'drawer',at:()=>nav(/^(Dashboard|Documents|Music|Work|Flow|Sleep|Procrastination|Confession|Dash)$/),l:['Documents: your files','Music: work, flow, sleep','Confession: own up','Copy everything: your report']},
 {t:'Top buttons',p:'drawer',at:()=>['Switch mode','Send my location','Settings'].map(a=>document.querySelector(`[aria-label="${a}"]`)),l:['Switch mode','Send your location','Settings: coming up']},
 {t:'Sleep tracker',pg:'Rest',at:()=>[id('Rest').firstElementChild],l:['Moon button on Dashboard','Tap Sleep at bedtime']},
 {t:'Speed test',pg:'Speed',at:()=>[id('Speed')],l:['Wi-Fi button on Dashboard','Press GO']},
@@ -723,7 +723,7 @@ const goto=s=>{const pk=id('pick'),shown=pk&&!pk.hidden&&!pk.classList.contains(
 if(s.pg=='pick'){if(!shown)document.querySelector('[aria-label="Switch mode"]').click();return}
 if(shown)pk.querySelector('[data-m=work]').click();
 const p=s.pg||'Dashboard';if(page!=p)show(p)};
-const panel=p=>{if(!phone)return;document.body.classList.toggle('drawer',p=='drawer');document.body.classList.toggle('notes',p=='notes')};
+const panel=()=>{};
 const place=()=>{const s=S[i],els=s.at().filter(e=>e&&e.getClientRects().length),h=q('#th'),c=q('#tc'),W=innerWidth,H=innerHeight;
 let x=W/2,y=H/2,r=W/2,b=H/2;
 if(els.length){const R=els.map(e=>e.getBoundingClientRect());x=Math.max(4,Math.min(...R.map(e=>e.left))-4);y=Math.max(4,Math.min(...R.map(e=>e.top))-4);r=Math.min(W-4,Math.max(...R.map(e=>e.right))+4);b=Math.min(H-4,Math.max(...R.map(e=>e.bottom))+4)}
@@ -752,7 +752,7 @@ const rp=document.createElement('button');lg.after(rp);row(rp,'M12 3a9 9 0 100 1
 row(id('bc'),'M9 9h11v11H9zM5 15H4V4h11v1');row(id('bf'),'M12 4v11m-5-5l5 5 5-5M5 20h14');row(id('bm'),'M4 4v6h6M4.5 10a8 8 0 111 7');
 rp.onclick=()=>{set.close();setTimeout(open,250)};
 const w=setInterval(()=>{if(!D)return;clearInterval(w);if(!D.toured3)setTimeout(open,900)},300);
-const blank=id('blank'),EGG=['👷 Still pouring concrete…','🧱 One brick at a time.','☕ Builder is on a break.','🤫 Tap Work. Trust me.'];let n=0;
+const blank=id('blank'),EGG=['👷 Still pouring concrete…','☕ Builder is on a break.','🤫 Tap Work. Trust me.'];let n=0;
 if(blank)blank.addEventListener('click',e=>{if(e.target.closest('button'))return;let g=id('egg');if(!g){g=document.createElement('span');g.id='egg';blank.append(g)}g.textContent=EGG[n++%EGG.length]});
 })();
 </script>

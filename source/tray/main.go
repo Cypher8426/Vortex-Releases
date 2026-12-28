@@ -109,10 +109,13 @@ func proc(h, msg, wp, lp uintptr) uintptr {
 		switch lp {
 		case 0x202: // left click
 			restore()
-		case 0x205: // right click: close Vortex completely
+		case 0x205: // right click: quit at once
 			if window != 0 {
-				post.Call(window, 0x10, 0, 0) // WM_CLOSE
+				restore() // a hidden window can ignore close
+				post.Call(window, 0x10, 0, 0)
+				time.Sleep(400 * time.Millisecond)
 			}
+			quit()
 		}
 		return 0
 	}

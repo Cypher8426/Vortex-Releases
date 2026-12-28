@@ -758,18 +758,74 @@ const{theme,run,prun,...rest}=n.data;Object.assign(D,merge(D,rest));try{await pu
 </script>
 <script>
 (()=>{
-const S=[['👋','Vortex','Your day, one app'],['🧭','4 modes','📖 Work now · 🏋️🎸🎮 soon'],['👉','Menu','Swipe from the side'],['⏱️','Timer','Pick subject → Start'],['📝','Notes + Questions','Write it. Count it.'],['📄','Documents','Files by subject'],['🎧','Music','Work · Flow · Sleep'],['🤫','Confession','Own up to wasted time'],['📍','Location','Send it in one tap'],['⚙️','Settings','Logs · Backup · Tour']];
+const $$=s=>[...document.querySelectorAll(s)],id=s=>document.getElementById(s),phone=!!id('grip');
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+const css=document.createElement('style');
+css.textContent=`nav #ai{margin-top:auto!important}
+#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--text);overflow:hidden}
+#tour::backdrop{background:none}
+#th{position:fixed;border:2px solid var(--head);border-radius:14px;box-shadow:0 0 0 9999px #000c;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+#th::after{content:'';position:absolute;inset:-7px;border:2px solid var(--head);border-radius:19px;animation:tp 1.4s ease-out infinite}
+@keyframes tp{from{opacity:.9;transform:scale(.99)}to{opacity:0;transform:scale(1.03)}}
+#tc{position:fixed;box-sizing:border-box;width:min(300px,calc(100vw - 24px));padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--edge);box-shadow:0 12px 40px #000}
+#tc h3{margin:10px 0 8px;font-size:19px}
+#tc li{display:flex;gap:10px;align-items:center;margin:5px 0;font-size:15px;list-style:none}
+#tc ul{margin:0;padding:0}
+#tc svg,#set svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tg{display:flex;gap:5px}#tg i{flex:1;height:4px;border-radius:2px;background:var(--edge)}#tg i.on{background:var(--head)}
+#gbar{display:flex;justify-content:space-between;margin-top:12px}
+#gbar button{min-height:42px;min-width:96px;border-radius:12px;border:0;background:none;color:var(--text);cursor:pointer}
+#gbar #tn{background:var(--head);color:var(--bg);font-weight:700}
+#set .row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:46px;margin:6px 0;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--text);font-weight:600;text-align:left;cursor:pointer}
+#set .row::after{content:'›';margin-left:auto;font-size:22px;opacity:.5}
+#set .row:hover{border-color:var(--edge);background:var(--btn)}
+#set [hidden]{display:none!important}
+#set h2{margin-top:0}#set h3{font-size:14px;opacity:.6;margin:16px 0 4px}
+#set #bo,#set #bt{width:100%;box-sizing:border-box;margin:6px 0;border-radius:12px;border:1px dashed var(--edge);background:var(--field);color:var(--text);padding:10px}
+#set #bo::file-selector-button{border:0;border-radius:8px;background:var(--btn);color:var(--text);padding:6px 12px;margin-right:10px}
+#set #bx{display:block;width:100%;min-height:42px;margin-top:8px;border-radius:12px}`;
+document.head?document.head.append(css):document.body.append(css);
+const TICK='M5 12l5 5 9-10';
+const head=t=>{const h=$$('h2').find(e=>e.textContent.trim()==t);if(!h)return;return h.closest('.card')||h.parentElement};
+const nav=re=>$$('nav button').filter(b=>re.test(b.textContent.trim()));
+const S=[
+{t:'Study timer',at:()=>[head('Timer')],l:['Pick a subject, press Start','Forgot? Add past time']},
+{t:'Your progress',at:()=>[head('Study monitor'),head('Questions')],l:['Study monitor: last 7 days','Questions: count what you do']},
+{t:'Notes',p:'notes',at:()=>[id('ncard')],l:phone?['Dump your thoughts','Swipe from the right']:['Dump your thoughts','Name them, keep many']},
+{t:phone?'Menu: swipe from left':'Menu',p:'drawer',at:()=>nav(/^(Dashboard|Documents|Music|Work|Flow|Sleep|Procrastination|Confession|Dash)$/),l:['Documents: your files','Music: work, flow, sleep','Confession: own up','Dash: take a break']},
+{t:'Top buttons',p:'drawer',at:()=>['Switch mode','Send my location','Settings'].map(a=>document.querySelector(`[aria-label="${a}"]`)),l:['Switch mode','Send your location','Settings: Logs, backup, this guide']}];
 const d=document.createElement('dialog');d.id='tour';
-d.innerHTML='<style>#tour{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:24px;width:80vw;max-width:340px;text-align:center}#tour b{display:block;font-size:22px}#te{font-size:76px;margin:12px;animation:ti .4s}@keyframes ti{from{transform:scale(.4);opacity:0}}#tour button{margin:6px;min-width:100px;min-height:44px}</style><div id="te"></div><b id="th"></b><p id="tx"></p><p id="td"></p><button id="ts">Skip</button><button id="tn">Next</button>';
+d.innerHTML='<div id="th"></div><div id="tc"><div id="tg"></div><h3></h3><ul></ul><div id="gbar"><button id="ts">Skip</button><button id="tn">Next</button></div></div>';
 document.body.append(d);
-const q=s=>d.querySelector(s);let i=0;
-const draw=()=>{const[e,h,x]=S[i],t=q('#te');t.style.animation='none';t.offsetWidth;t.style.animation='';t.textContent=e;q('#th').textContent=h;q('#tx').textContent=x;q('#td').textContent=S.map((_,n)=>n==i?'●':'○').join(' ');q('#tn').textContent=i==S.length-1?'Start':'Next'};
-const open=()=>{i=0;draw();d.showModal()};
+const q=s=>d.querySelector(s);let i=0,timer;
+const panel=p=>{if(!phone)return;document.body.classList.toggle('drawer',p=='drawer');document.body.classList.toggle('notes',p=='notes')};
+const place=()=>{const s=S[i],els=s.at().filter(e=>e&&e.getClientRects().length),h=q('#th'),c=q('#tc'),W=innerWidth,H=innerHeight;
+let x=W/2,y=H/2,r=W/2,b=H/2;
+if(els.length){const R=els.map(e=>e.getBoundingClientRect());x=Math.max(4,Math.min(...R.map(e=>e.left))-4);y=Math.max(4,Math.min(...R.map(e=>e.top))-4);r=Math.min(W-4,Math.max(...R.map(e=>e.right))+4);b=Math.min(H-4,Math.max(...R.map(e=>e.bottom))+4)}
+const cw=c.offsetWidth,ch=c.offsetHeight,g=12;
+if(b+g+ch>H&&y-g-ch<0&&r+g+cw>W&&x-g-cw<0)b=Math.max(y+60,H-ch-g*2);
+h.style.cssText=`left:${x}px;top:${y}px;width:${r-x}px;height:${b-y}px`;
+const fit=(v,m)=>Math.max(12,Math.min(v,m-12));
+const[L,T]=r+g+cw<=W?[r+g,fit(y,H-ch)]:x-g-cw>=0?[x-g-cw,fit(y,H-ch)]:b+g+ch<=H?[fit(x,W-cw),b+g]:[fit(x,W-cw),fit(y-g-ch,H-ch)];
+c.style.left=L+'px';c.style.top=T+'px'};
+const draw=()=>{const s=S[i];panel(s.p);
+q('h3').textContent=s.t;q('ul').innerHTML=s.l.map(t=>`<li>${svg(TICK)}${t}</li>`).join('');
+q('#tg').innerHTML=S.map((_,n)=>`<i class="${n<=i?'on':''}"></i>`).join('');
+q('#tn').textContent=i==S.length-1?'Done':'Next';
+const e=s.at()[0];if(e&&s.p!='drawer'&&!(phone&&s.p))e.scrollIntoView({block:'start',behavior:'instant'});
+place();clearTimeout(timer);timer=setTimeout(place,380);q('#tn').focus()};
+const open=()=>{i=0;d.showModal();draw()};
 q('#tn').onclick=()=>{if(++i<S.length)draw();else d.close()};
 q('#ts').onclick=()=>d.close();
-d.onclose=()=>{D.toured=1;fetch('/data',{method:'POST',headers:{'X-App':'sq'},body:JSON.stringify(D)})};
-const b=document.createElement('button');b.textContent='Replay tour';b.onclick=()=>{document.getElementById('set').close();open()};
-document.getElementById('lg').after(b);
-const w=setInterval(()=>{if(D){clearInterval(w);if(!D.toured)open()}},300);
+addEventListener('resize',()=>{if(d.open)place()});
+d.onclose=()=>{clearTimeout(timer);panel('');const t=head('Timer');if(t)t.scrollIntoView({block:'end',behavior:'instant'});scrollTo(0,0);D.toured2=1;fetch('/data',{method:'POST',headers:{'X-App':'sq'},body:JSON.stringify(D)})};
+const set=id('set'),lg=id('lg');
+const row=(b,path,label)=>{if(!b)return;b.className='row';b.innerHTML=(path?svg(path):'')+`<span>${label||b.textContent}</span>`};
+const logs=document.querySelector('.logsb svg');
+row(lg,'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01');if(logs)lg.querySelector('svg').replaceWith(logs.cloneNode(true));
+const rp=document.createElement('button');lg.after(rp);row(rp,'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z','Replay guide');
+row(id('bc'),'M9 9h11v11H9zM5 15H4V4h11v1');row(id('bf'),'M12 4v11m-5-5l5 5 5-5M5 20h14');row(id('bm'),'M4 4v6h6M4.5 10a8 8 0 111 7');
+rp.onclick=()=>{set.close();show('Dashboard');setTimeout(open,250)};
+const w=setInterval(()=>{if(!D)return;if(D.toured2){clearInterval(w);return}const p=id('pick'),t=head('Timer');if((!p||!p.getClientRects().length)&&t&&t.getClientRects().length){clearInterval(w);setTimeout(open,500)}},300);
 })();
 </script>

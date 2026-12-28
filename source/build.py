@@ -45,7 +45,8 @@ def manifest(data,old,code_old,code):
         q=8+sstart+off;l=struct.unpack_from('<H',d,q)[0];S.append(d[q+2:q+2+2*l].decode('utf-16le'))
     S[S.index(old)]=new
     inet=S.index('android.permission.INTERNET');add=[]
-    for p_ in ('android.permission.RECORD_AUDIO','android.permission.MODIFY_AUDIO_SETTINGS'):
+    for p_ in ('android.permission.RECORD_AUDIO','android.permission.MODIFY_AUDIO_SETTINGS',
+               'android.permission.ACCESS_FINE_LOCATION','android.permission.ACCESS_COARSE_LOCATION'):
         if p_ not in S:add.append((len(S),p_));S.append(p_)
     n=len(S);blob=bytearray();offs=[]
     for s in S:offs.append(len(blob));blob+=struct.pack('<H',len(s))+s.encode('utf-16le')+b'\0\0'
@@ -90,6 +91,117 @@ MIC='''
     return-void
 .end method
 '''
+GEO='''
+.method public onGeolocationPermissionsShowPrompt(Ljava/lang/String;Landroid/webkit/GeolocationPermissions$Callback;)V
+    .locals 5
+    iget-object v0, p0, Llk/vortex/app/MainActivity$3;->this$0:Llk/vortex/app/MainActivity;
+    const-string v1, "android.permission.ACCESS_FINE_LOCATION"
+    const-string v2, "android.permission.ACCESS_COARSE_LOCATION"
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->checkSelfPermission(Ljava/lang/String;)I
+    move-result v3
+    if-eqz v3, :ok
+    invoke-virtual {v0, v2}, Landroid/app/Activity;->checkSelfPermission(Ljava/lang/String;)I
+    move-result v3
+    if-eqz v3, :ok
+    iput-object p1, v0, Llk/vortex/app/MainActivity;->geoOrigin:Ljava/lang/String;
+    iput-object p2, v0, Llk/vortex/app/MainActivity;->geoCall:Landroid/webkit/GeolocationPermissions$Callback;
+    filled-new-array {v1, v2}, [Ljava/lang/String;
+    move-result-object v3
+    const/16 v4, 0x52
+    invoke-virtual {v0, v3, v4}, Landroid/app/Activity;->requestPermissions([Ljava/lang/String;I)V
+    return-void
+    :ok
+    const/4 v3, 0x1
+    const/4 v4, 0x0
+    invoke-interface {p2, p1, v3, v4}, Landroid/webkit/GeolocationPermissions$Callback;->invoke(Ljava/lang/String;ZZ)V
+    return-void
+.end method
+'''
+ANSWER='''
+.method public onRequestPermissionsResult(I[Ljava/lang/String;[I)V
+    .locals 5
+    const/16 v0, 0x52
+    if-ne p1, v0, :done
+    iget-object v1, p0, Llk/vortex/app/MainActivity;->geoCall:Landroid/webkit/GeolocationPermissions$Callback;
+    if-eqz v1, :done
+    const/4 v2, 0x1
+    const-string v0, "android.permission.ACCESS_FINE_LOCATION"
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->checkSelfPermission(Ljava/lang/String;)I
+    move-result v0
+    if-eqz v0, :tell
+    const-string v0, "android.permission.ACCESS_COARSE_LOCATION"
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->checkSelfPermission(Ljava/lang/String;)I
+    move-result v0
+    if-eqz v0, :tell
+    const/4 v2, 0x0
+    :tell
+    iget-object v3, p0, Llk/vortex/app/MainActivity;->geoOrigin:Ljava/lang/String;
+    const/4 v4, 0x0
+    invoke-interface {v1, v3, v2, v4}, Landroid/webkit/GeolocationPermissions$Callback;->invoke(Ljava/lang/String;ZZ)V
+    const/4 v1, 0x0
+    iput-object v1, p0, Llk/vortex/app/MainActivity;->geoCall:Landroid/webkit/GeolocationPermissions$Callback;
+    :done
+    return-void
+.end method
+'''
+# our own page stays in the app; WhatsApp and SMS links open in their apps; everything else is blocked
+LINKS='''.method public shouldOverrideUrlLoading(Landroid/webkit/WebView;Ljava/lang/String;)Z
+    .locals 4
+    iget-object v0, p0, Llk/vortex/app/MainActivity$2;->val$url:Ljava/lang/String;
+    invoke-virtual {p2, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :outside
+    const/4 v0, 0x0
+    return v0
+    :outside
+    const-string v0, "whatsapp:"
+    invoke-virtual {p2, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :open
+    const-string v0, "sms:"
+    invoke-virtual {p2, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :open
+    const-string v0, "https://wa.me/"
+    invoke-virtual {p2, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :done
+    :open
+    iget-object v0, p0, Llk/vortex/app/MainActivity$2;->this$0:Llk/vortex/app/MainActivity;
+    :try_start
+    new-instance v1, Landroid/content/Intent;
+    const-string v2, "android.intent.action.VIEW"
+    invoke-static {p2}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object v3
+    invoke-direct {v1, v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+    :try_end
+    .catch Landroid/content/ActivityNotFoundException; {:try_start .. :try_end} :missing
+    goto :done
+    :missing
+    const-string v1, "No app on this phone can send that"
+    const/4 v2, 0x1
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    move-result-object v1
+    invoke-virtual {v1}, Landroid/widget/Toast;->show()V
+    :done
+    const/4 v0, 0x1
+    return v0
+.end method'''
+def phone(folder):
+    def edit(name,fn):
+        p=folder+name;c=open(p).read();open(p,'w').write(fn(c))
+    if 'onGeolocationPermissionsShowPrompt' not in open(folder+'MainActivity$3.smali').read():
+        edit('MainActivity$3.smali',lambda c:c+GEO)
+        def activity(c):
+            mark='# instance fields\n';assert mark in c
+            return c.replace(mark,mark+'.field geoCall:Landroid/webkit/GeolocationPermissions$Callback;\n\n.field geoOrigin:Ljava/lang/String;\n\n',1)+ANSWER
+        edit('MainActivity.smali',activity)
+    if '"whatsapp:"' not in open(folder+'MainActivity$2.smali').read():
+        def links(c):
+            c,n=re.subn(r'\.method public shouldOverrideUrlLoading\(.*?\.end method',lambda m:LINKS,c,flags=re.S);assert n==1
+            return c
+        edit('MainActivity$2.smali',links)
 def android():
     j=latest('android');old=j['versions'][0]['version'];src=j['versions'][0]['file']
     code_old=int(re.search(r"versionCode='(\d+)'",run('aapt','dump','badging',src)).group(1))
@@ -101,7 +213,8 @@ def android():
         open(f'{dec}/assets/{k}.jpg','wb').write(open(f'source/art/{k}.webp','rb').read())
     w=dec+'/smali/lk/vortex/app/MainActivity$3.smali';c=open(w).read()
     if 'onPermissionRequest' not in c:open(w,'w').write(c+MIC)
-    m=dec+'/AndroidManifest.xml';data=manifest(open(m,'rb').read(),old,code_old,code_old);open(m,'wb').write(data)
+    phone(dec+'/smali/lk/vortex/app/')
+    m=dec+'/AndroidManifest.xml';data=manifest(open(m,'rb').read(),old,code_old,code_old+1);open(m,'wb').write(data)
     run('apktool','b','-o',t+'/u.apk',dec);run('zipalign','-f','4',t+'/u.apk',t+'/a.apk')
     path=f'android/{new}/Vortex.apk';os.makedirs(os.path.dirname(path))
     run('apksigner','sign','--ks',A.ks,'--ks-pass','pass:'+A.pw,'--v4-signing-enabled','false','--out',path,t+'/a.apk')

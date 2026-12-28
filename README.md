@@ -1,12 +1,15 @@
 # Vortex
 
-Study and daily-life tracker for Windows.
+Study and daily-life tracker for Windows and Android.
 
 **[Download Vortex 7.3.4 for Windows](https://github.com/Cypher8426/Vortex-Releases/raw/main/desktop/7.3.4/Vortex.exe)**
+
+**[Download Vortex 7.3.4 for Android](https://github.com/Cypher8426/Vortex-Releases/raw/main/android/7.3.4/Vortex.apk)**
 
 Already installed? Use the update button at the bottom of the sidebar.
 
 ## New in 7.3.4
+- Android gets everything from 7.3.0 to 7.3.4: start screen, mode switcher, location sharing, hold-and-drag contacts, KB/s and refresh
 - Click the icon of the screen you are on to start it afresh
 - Speed test shows a stop square while running
 

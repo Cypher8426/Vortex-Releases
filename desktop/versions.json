@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "version": "7.4.8",
+   "file": "desktop/7.4.8/Vortex.exe",
+   "sha256": "1793b40acdd2b80a3be45923aaa5fb75e82ff02870b4fe42d1d7f04c6dbe48e3",
+   "size": 8330240
+  },
+  {
    "version": "7.4.7",
    "file": "desktop/7.4.7/Vortex.exe",
    "sha256": "57bada219531ce0a02def3f8e3f0c0b4d97c8a531ed65003093f3447286bc9e9",
